@@ -1,0 +1,260 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>DIGICANTEEN - Modern Food Service</title>
+    <meta name="description" content="Premium canteen management system">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'anipat-master/css/style.css' %}?v=2">
+
+    <!-- Critical Inline CSS -->
+    <style>
+        :root {
+            --primary-yellow: #FFD60A;
+            --primary-blue: #0077B6;
+            --blue-dark: #023E8A;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--blue-dark) 100%);
+            min-height: 90vh;
+            color: var(--white);
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-yellow);
+            color: #000;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .info-bar {
+            background: var(--primary-yellow);
+            padding: 4rem 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Navigation Bar - Swiggy Style -->
+    <header>
+        <div class="navbar">
+            <div class="logo">
+                <a href="{% url 'home_page' %}">
+                    <h2>DIGI<span>CANTEEN</span></h2>
+                </a>
+            </div>
+            <nav class="nav-links">
+                <a href="{% url 'home_page' %}">Home</a>
+                <a href="{% url 'product_listing' %}">Products</a>
+                {% if user.is_authenticated %}
+                {% if user.role != 'staff' %}
+                <a href="{% url 'cart_detail' %}">Cart</a>
+                <a href="{% url 'order_history' %}">Orders</a>
+                {% endif %}
+                {% endif %}
+            </nav>
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="btn-login">Profile</a>
+                {% else %}
+                <a href="{% url 'customer_login' %}" class="btn-login">Login</a>
+                <a href="{% url 'register' %}" class="btn-primary">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section - Solid Blue Background -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Fuel Your Day With <br><span>Fresh Flavors</span></h1>
+            <p>Experience the smartest way to dine. Order ahead, skip the line, and enjoy delicious meals prepared just
+                for you.</p>
+            <div class="hero-buttons">
+                <a href="{% url 'product_listing' %}" class="btn-primary">View Menu</a>
+                <a href="{% url 'register' %}" class="btn-white">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="section-header">
+            <h3>Why Choose DigiCanteen?</h3>
+            <p>We bring technology and taste together for a seamless experience.</p>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h4>Fast Service</h4>
+                <p>No more waiting in long lines. Pre-order your meals and pick them up instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <h4>Fresh Ingredients</h4>
+                <p>We source the finest local ingredients to ensure every bite is healthy and delicious.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h4>Smart Ordering</h4>
+                <p>Order from your phone, track your calories, and manage your meal plan with ease.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase Section 1 (Burger) -->
+    <section class="showcase">
+        <div class="showcase-container">
+            <div class="showcase-image">
+                <img src="{% static 'anipat-master/img/burger.jpg' %}" alt="Delicious Burger">
+                <div class="floating-card">
+                    <div class="icon"><i class="fas fa-star"></i></div>
+                    <div>
+                        <h5>Top Rated</h5>
+                        <small>Customer Favorite</small>
+                    </div>
+                </div>
+            </div>
+            <div class="showcase-text">
+                <h3>The Ultimate <br>Burger Experience</h3>
+                <p>Juicy, flame-grilled patties topped with fresh lettuce, tomatoes, and our secret sauce. It's not just
+                    a burger; it's a masterpiece served hot and fresh.</p>
+                <a href="{% url 'product_listing' %}" class="btn-primary">Try It Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase Section 2 (Fries/Salad) -->
+    <section class="showcase" style="background-color: #f9fafb;">
+        <div class="showcase-container">
+            <div class="showcase-text">
+                <h3>Crispy, Golden <br>& Delicious</h3>
+                <p>Our french fries are cut from premium potatoes and fried to perfection. Pair them with our healthy
+                    salads for a balanced meal that keeps you energized.</p>
+                <a href="{% url 'product_listing' %}" class="btn-primary">See Sides</a>
+            </div>
+            <div class="showcase-image">
+                <img src="{% static 'anipat-master/img/frenchfries.jpg' %}" alt="Crispy French Fries">
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase Section 3 (Healthy) -->
+    <section class="showcase">
+        <div class="showcase-container">
+            <div class="showcase-image">
+                <img src="{% static 'anipat-master/img/salad.png' %}" alt="Healthy Salad">
+            </div>
+            <div class="showcase-text">
+                <h3>Stay Healthy <br>Stay Sharp</h3>
+                <p>Explore our range of nutritious salads and bowls. Packed with protein and vitamins to power you
+                    through your busy day.</p>
+                <a href="{% url 'product_listing' %}" class="btn-primary">Go Green</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase Section 4 (Special) -->
+    <section class="showcase" style="background-color: #f9fafb;">
+        <div class="showcase-container">
+            <div class="showcase-text">
+                <h3>Chef's Special <br>Delight</h3>
+                <p>Try our exclusive daily special, prepared with passion and the freshest ingredients. A taste you
+                    won't forget!</p>
+                <a href="{% url 'product_listing' %}" class="btn-primary">Order Special</a>
+            </div>
+            <div class="showcase-image">
+                  </div>
+        </div>
+    </section>
+
+    <!-- Solid Info Bar with Rounded Rectangles - Swiggy Style -->
+    <section class="info-bar">
+        <div class="info-container">
+            <div class="info-box">
+                <h4>🚀 Fast Delivery</h4>
+                <p>Get your meals delivered in under 30 minutes. Quick, hot, and fresh!</p>
+            </div>
+            <div class="info-box">
+                <h4>🍔 Quality Food</h4>
+                <p>We serve only the finest ingredients prepared by expert chefs.</p>
+            </div>
+            <div class="info-box">
+                <h4>💳 Easy Payment</h4>
+                <p>Multiple payment options for your convenience. Safe and secure!</p>
+            </div>
+            <div class="info-box">
+                <h4>⭐ Top Rated</h4>
+                <p>Loved by hundreds of students and staff. Join our happy family!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>DIGICANTEEN</h4>
+                <p>Revolutionizing the way you eat at campus and work. Fast, fresh, and digital.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{% url 'home_page' %}">Home</a></li>
+                    <li><a href="{% url 'product_listing' %}">Menu</a></li>
+                    <li><a href="{% url 'register' %}">Register</a></li>
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'profile' %}">Profile</a></li>
+                    {% else %}
+                    <li><a href="{% url 'customer_login' %}">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-envelope"></i> support@digicanteen.com</li>
+                    <li><i class="fas fa-phone"></i> +1 234 567 890</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Main Campus, Food Court</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2025 DigiCanteen. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

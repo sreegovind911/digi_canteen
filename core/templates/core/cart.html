@@ -1,0 +1,389 @@
+{% load core_tags %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart • DigiCanteen</title>
+  <style>
+    :root {
+      --bg: #f2f6fb;
+      --card: #fff;
+      --radius: 10px;
+      --shadow: 0 18px 45px -10px rgba(0, 0, 0, 0.07);
+      --primary: #2563eb;
+      --text: #1f2f48;
+      --muted: #67708f;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 1rem 1rem 3rem;
+    }
+
+    .navbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      padding: .75rem 1rem;
+      background: #fff;
+      border-bottom: 1px solid #e8edf4;
+      margin-bottom: 1rem;
+    }
+
+    .brand {
+      font-weight: 600;
+      font-size: 1.1rem;
+      flex: 1;
+    }
+
+    .nav {
+      display: flex;
+      gap: 1rem;
+      font-size: .9rem;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: #444;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: .2s;
+    }
+
+    .nav a:hover {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--primary);
+    }
+
+    .cta {
+      margin-left: auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      margin-bottom: .5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: .9rem;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid #d6dce9;
+      color: var(--text);
+    }
+
+    .flex {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .cart-empty {
+      font-size: 1rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .table th,
+    .table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e8edf4;
+      vertical-align: middle;
+    }
+
+    .product-info {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .thumb {
+      width: 60px;
+      height: 60px;
+      background: #eef4fb;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .quantity {
+      width: 70px;
+    }
+
+    .price {
+      font-weight: 700;
+    }
+
+    .summary {
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .summary-box {
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: .95rem;
+    }
+
+    .total {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: #1f2d3a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .9rem;
+      z-index: 100;
+      animation: in .35s ease-out forwards;
+    }
+
+    @keyframes in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width:900px) {
+
+      .table th,
+      .table td {
+        padding: 10px;
+      }
+
+      .summary {
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="wrapper">
+    <!-- Navbar -->
+    <div class="navbar">
+      <div class="brand">DigiCanteen</div>
+      <div class="nav">
+        <a href="{% url 'home_page' %}">Home</a>
+        <a href="{% url 'product_listing' %}">Products</a>
+        {% if user.is_authenticated %}
+        {% if user.is_authenticated and user.role != 'staff' %}
+        <a href="{% url 'cart_detail' %}">Cart</a>
+        {% endif %}
+        <a href="{% url 'order_history' %}">Order History</a>
+        <a href="{% url 'profile' %}">Profile</a>
+        {% if user.role == 'admin' %}
+        <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+        {% elif user.role == 'staff' %}
+        <a href="{% url 'staff_dashboard' %}">Staff Dashboard</a>
+        {% endif %}
+        {% endif %}
+      </div>
+      <div class="nav-right">
+        {% if user.is_authenticated %}
+        <div class="cta">
+          <form action="{% url 'logout' %}" method="post" style="display: inline;">{% csrf_token %}<button type="submit"
+              class="btn btn-outline">Logout</button></form>
+        </div>
+        {% else %}
+        <div class="cta"><a class="btn btn-outline" href="{% url 'customer_login' %}">Login</a></div>
+        <div class="cta"><a class="btn btn-outline" href="{% url 'register' %}">Register</a></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Title -->
+    <h1>Your Shopping Cart</h1>
+
+    {% if cart.items.all %}
+    <!-- Filled cart -->
+    <div id="cart-content">
+      <div class="card">
+        <table class="table" aria-label="Cart items">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th style="text-align:right;">Subtotal</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="items-body">
+            {% for item in cart.items.all %}
+            <tr>
+              <td>
+                <div class="product-info">
+                  <div class="thumb">
+                    {% if item.product.image_url %}
+                    <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                    {% else %}
+                    <img src="https://placekitten.com/g/60/60" alt="{{ item.product.name }}">
+                    {% endif %}
+                  </div>
+                  <div>
+                    <div style="font-weight:600;">{{ item.product.name }}</div>
+                    <div class="small">Unit price: ₹{{ item.product.price }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="quantity">
+                <form action="{% url 'update_cart_item' item.id %}" method="post" class="flex">
+                  {% csrf_token %}
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="1"
+                    style="width:60px;padding:6px;border:1px solid #d6dce9;border-radius:6px;">
+                  <button type="submit" class="btn btn-outline">Update</button>
+                </form>
+              </td>
+              <td class="price">₹{{ item.product.price }}</td>
+              <td style="text-align:right;">₹{{ item.product.price|mul:item.quantity }}</td>
+              <td>
+                <form action="{% url 'remove_from_cart' item.id %}" method="post">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="summary">
+        <div class="summary-box">
+          <div class="summary-row">
+            <div>Items total:</div>
+            <div id="items-total">₹{{ cart.items.all|sum_cart_total }}</div>
+          </div>
+          <div class="summary-row">
+            <div class="small">Tax (5%)</div>
+            <div id="tax-amt">₹{{ cart.items.all|sum_cart_total|mul:0.05|floatformat:"2" }}</div>
+          </div>
+          <div class="summary-row">
+            <div>Total:</div>
+            <div id="grand-total">₹{{ cart.items.all|sum_cart_total|mul:1.05|floatformat:"2" }}</div>
+          </div>
+          <div style="margin-top:12px;">
+            <form action="{% url 'place_order' %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary" style="width:100%;">Proceed to Checkout</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <!-- Empty state -->
+    <div id="empty-state" class="card">
+      <div class="cart-empty">Your cart is empty.</div>
+      <a href="{% url 'product_listing' %}" class="btn btn-primary">Continue Shopping</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <script>
+    function showToast(msg, duration = 2500) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      document.getElementById('toast-container').appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        setTimeout(() => t.remove(), 300);
+      }, duration);
+    }
+  </script>
+</body>
+
+</html>

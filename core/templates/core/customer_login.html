@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Login</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg,#0f2027 0%,#203a43 50%,#2c5364 100%);
+      --card-bg: #ffffff;
+      --radius: 14px;
+      --shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      --accent: #2563eb;
+      --text: #1f2d3a;
+      --muted: #6e7a8a;
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    }
+
+    * {box-sizing:border-box;}
+
+    body {
+      margin:0;
+      min-height:100vh;
+      background: var(--bg-gradient);
+      color: #1f2d3a;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:1rem;
+    }
+
+    .login-wrapper {
+      width:100%;
+      max-width:420px;
+      position:relative;
+      z-index:1;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 2.2rem 2rem 2.5rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(37,99,235,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 10%, rgba(37,99,235,0.06) 0%, transparent 60%);
+      mix-blend-mode: soft-light;
+    }
+
+    .header {
+      margin-bottom:1.5rem;
+    }
+    .header h1 {
+      margin:0;
+      font-size:1.75rem;
+      letter-spacing:0.5px;
+    }
+    .header p {
+      margin:4px 0 0;
+      font-size:0.9rem;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom:1.25rem;
+    }
+    label {
+      display:block;
+      font-size:0.75rem;
+      font-weight:600;
+      text-transform:uppercase;
+      margin-bottom:6px;
+      letter-spacing:1px;
+      color: #4f5d72;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width:100%;
+      padding:12px 14px;
+      font-size:1rem;
+      border:1px solid #d9e2ec;
+      border-radius:8px;
+      outline:none;
+      transition: all .2s ease;
+      background:#f5f9ff;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+      background:#fff;
+    }
+
+    .btn {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:12px 22px;
+      font-size:1rem;
+      font-weight:600;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      background: var(--accent);
+      color:#fff;
+      width:100%;
+      transition: filter .2s ease, transform .15s ease;
+      position: relative;
+    }
+    .btn:hover {
+      filter:brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .extra {
+      margin-top:1rem;
+      font-size:0.85rem;
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      color: var(--muted);
+    }
+    .extra a {
+      color: var(--accent);
+      text-decoration:none;
+      font-weight:600;
+    }
+    .divider {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin:1.5rem 0;
+    }
+    .divider::before,
+    .divider::after {
+      content:"";
+      flex:1;
+      height:1px;
+      background: #e3e8f1;
+      border-radius:1px;
+    }
+    .divider span {
+      font-size:0.75rem;
+      text-transform: uppercase;
+      letter-spacing:1px;
+      color:#8a9bb8;
+    }
+
+    /* small accent logo area */
+    .logo {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:0.5rem;
+    }
+    .logo .circle {
+      width:36px;
+      height:36px;
+      background: linear-gradient(135deg,#2563eb,#7c3aed);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-weight:700;
+      font-size:1rem;
+    }
+    .small-text {
+      font-size:0.7rem;
+      color:#99a5bb;
+      margin-top:1rem;
+      text-align:center;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 540px) {
+      .card {
+        padding:1.8rem 1.5rem 2rem;
+      }
+      .header h1 { font-size:1.5rem; }
+    }
+
+    .toast {
+      position: fixed;
+      top:16px;
+      right:16px;
+      background:#1f2d3a;
+      color:#fff;
+      padding:12px 18px;
+      border-radius:8px;
+      box-shadow:0 20px 45px -10px rgba(31,45,58,0.35);
+      display: flex;
+      align-items:center;
+      gap:10px;
+      font-size:0.9rem;
+      animation: slideIn .4s ease-out forwards;
+    }
+    @keyframes slideIn {
+      from { opacity:0; transform: translateY(-8px) scale(.97); }
+      to { opacity:1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-wrapper" aria-label="Customer login section">
+    <div class="card" role="form" aria-labelledby="login-title">
+      <div class="logo">
+        <div class="circle">P</div>
+        <div>
+          <div style="font-weight:600; font-size:0.95rem;">Canteen Management</div>
+          <div style="font-size:0.65rem; color:#6e7a8a;">Customer Portal</div>
+        </div>
+      </div>
+      <div class="header">
+        <h1 id="login-title">Customer Login</h1>
+        <p>Enter your credentials to access your account.</p>
+      </div>
+      <form method="post" action="/customer/login/" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn" aria-label="Login">Login</button>
+        <div class="extra">
+          <div><input type="checkbox" id="remember" name="remember" /> <label for="remember" style="display:inline; font-weight:400; text-transform:none;">Remember me</label></div>
+          <div><a href="#">Forgot password?</a></div>
+        </div>
+      </form>
+      <div class="small-text">
+        By logging in you agree to the terms of service. Unauthorized access is monitored.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showToast(msg, duration=3000) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(()=> {
+        t.style.opacity = '0';
+        setTimeout(()=> t.remove(), 300);
+      }, duration);
+    }
+  </script>
+</body>
+</html>

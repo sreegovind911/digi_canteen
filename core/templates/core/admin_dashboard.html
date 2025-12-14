@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home_page' %}">DigiCanteen</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home_page' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'product_listing' %}">Products</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cart_detail' %}">Cart</a>
+                    </li>
+                    {% if user.is_authenticated and user.role != 'staff' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'order_history' %}">Order History</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'profile' %}">Profile</a>
+                    </li>
+                    {% if user.role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+                    </li>
+                    {% elif user.role == 'staff' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'staff_dashboard' %}">Staff Dashboard</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <span class="nav-link">Welcome, {{ user.username }}!</span>
+                    </li>
+                    <li class="nav-item">
+                        <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link nav-link"
+                                style="padding: 0; border: none; background: none;">Logout</button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_login' %}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">Register</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1 class="mb-4">Admin Dashboard</h1>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-header">Daily Sales</div>
+                    <div class="card-body">
+                        <h5 class="card-title">${{ total_daily_sales|floatformat:2 }}</h5>
+                        <p class="card-text">Total sales for today.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-warning mb-3">
+                    <div class="card-header">Low Stock Products</div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ low_stock_products|length }}</h5>
+                        <p class="card-text">Products running low on stock.</p>
+                        {% if low_stock_products %}
+                        <ul>
+                            {% for product in low_stock_products %}
+                            <li>{{ product.name }} ({{ product.stock_quantity }} in stock)</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p>No products are currently low on stock.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-info mb-3">
+                    <div class="card-header">Recent Activity</div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ recent_activity|length }}</h5>
+                        <p class="card-text">Last 10 staff/admin actions.</p>
+                        {% if recent_activity %}
+                        <ul>
+                            {% for log in recent_activity %}
+                            <li>{{ log.user.username }} - {{ log.action }} ({{ log.timestamp|date:"M d, Y H:i" }})</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p>No recent activity.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="mt-4">Admin Actions</h2>
+        <div class="list-group">
+            <a href="{% url 'admin:core_user_changelist' %}" class="list-group-item list-group-item-action">Manage
+                Users</a>
+            <a href="{% url 'admin:core_product_changelist' %}" class="list-group-item list-group-item-action">Manage
+                Products</a>
+            <a href="{% url 'order_list' %}" class="list-group-item list-group-item-action">Manage Orders (Staff/Admin
+                View)</a>
+            <a href="{% url 'admin:core_order_changelist' %}" class="list-group-item list-group-item-action">Manage
+                Orders (Admin Site)</a>
+            <a href="{% url 'admin:core_category_changelist' %}" class="list-group-item list-group-item-action">Manage
+                Categories</a>
+            <a href="{% url 'top_selling_products' %}" class="list-group-item list-group-item-action">View Top Selling
+                Products Report</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>

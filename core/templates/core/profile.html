@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigiCanteen • User Profile</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card-bg: #ffffff;
+      --radius: 12px;
+      --shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+      --accent: #2563eb;
+      --radius-sm: 6px;
+      --text: #1f2d3a;
+      --muted: #6f7a8f;
+      --transition: .25s cubic-bezier(.4, .2, .2, 1);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1rem 1rem 3rem;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .75rem 1rem;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e9f2;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .navbar .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a {
+      position: relative;
+      text-decoration: none;
+      color: #334155;
+      padding: 6px 8px;
+      border-radius: 6px;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--accent);
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: filter .2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    /* Profile Specific Styles */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .form-group-flex {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .form-field-wrapper {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .form-field-wrapper label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+      color: #4f5d72;
+    }
+
+    .form-field-wrapper input[type="text"],
+    .form-field-wrapper input[type="email"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1px solid #d9e2ec;
+      border-radius: 8px;
+      outline: none;
+      transition: all .2s ease;
+      background: #f5f9ff;
+    }
+
+    .form-field-wrapper input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      background: #fff;
+    }
+
+    .form-field-wrapper .help-text {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .form-submit-btn {
+      margin-top: 1.5rem;
+    }
+
+    .form-submit-btn button {
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      transition: filter .2s ease;
+    }
+
+    .form-submit-btn button:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="brand">DigiCanteen</div>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="{% url 'home_page' %}">Home</a>
+      <a href="{% url 'product_listing' %}">Products</a>
+      {% if user.is_authenticated %}
+      {% if user.is_authenticated and user.role != 'staff' %}
+      <a href="{% url 'cart_detail' %}">Cart</a>
+      {% endif %}
+      <a href="{% url 'order_history' %}">Order History</a>
+      <a href="{% url 'profile' %}">Profile</a>
+      {% if user.role == 'admin' %}
+      <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+      {% elif user.role == 'staff' %}
+      <a href="{% url 'staff_dashboard' %}">Staff Dashboard</a>
+      {% endif %}
+      {% endif %}
+    </nav>
+    <div class="nav-right">
+      {% if user.is_authenticated %}
+      <div style="margin-right:8px;">Welcome, {{ user.username }}!</div>
+      <form action="{% url 'logout' %}" method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn-primary">Logout</button>
+      </form>
+      {% else %}
+      <a class="btn-primary" href="{% url 'customer_login' %}">Login</a>
+      <a class="btn-primary" href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container" aria-label="User profile">
+    <h1>User Profile</h1>
+    <div class="card" style="max-width:760px;">
+      <div class="card-header">Edit Profile</div>
+      <form method="post" action="{% url 'profile' %}">
+        {% csrf_token %}
+        <div class="form-group-flex">
+          <div class="form-field-wrapper">
+            <label for="id_username">Username</label>
+            {{ form.username }}
+            <div class="help-text">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</div>
+          </div>
+          <div class="form-field-wrapper">
+            <label for="id_email">Email address</label>
+            {{ form.email }}
+          </div>
+        </div>
+        <div class="form-group-flex">
+          <div class="form-field-wrapper">
+            <label for="id_first_name">First name</label>
+            {{ form.first_name }}
+          </div>
+          <div class="form-field-wrapper">
+            <label for="id_last_name">Last name</label>
+            {{ form.last_name }}
+          </div>
+        </div>
+        <div class="form-submit-btn">
+          <button type="submit">Update Profile</button>
+        </div>
+      </form>
+      {% if user.username == 'admin12' and user.email == 'admin@gmail.com' %}
+      <div style="margin-top: 1.5rem; text-align: center;">
+        <a href="http://127.0.0.1:8000/admin/" class="btn-primary"
+          style="background-color: #333; display: inline-flex;">Admin Portal</a>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+
+</body>
+
+</html>
